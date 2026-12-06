@@ -3,7 +3,7 @@
 defined('ABSPATH') || exit;
 
 spl_autoload_register(function (string $className): void {
-    $prefix = 'Gratis\\Backup\\';
+    $prefix = 'Juslintek\\Backup\\';
     if (strncmp($className, $prefix, strlen($prefix)) !== 0) {
         return;
     }

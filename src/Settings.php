@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Backup;
+namespace Juslintek\Backup;
 
 defined('ABSPATH') || exit;
 
 /**
- * Admin settings screen for Gratis Backup.
+ * Admin settings screen for Juslintek Backup.
  *
  * Exposes the scheduled-backup configuration (frequency, type, retention),
  * a "Back up now" action, a list of existing backups, and a one-click
@@ -13,14 +13,14 @@ defined('ABSPATH') || exit;
  */
 final class Settings {
 
-    private const GROUP = 'gratis_backup_settings_group';
-    private const PAGE  = 'gratis-backup';
+    private const GROUP = 'juslintek_backup_settings_group';
+    private const PAGE  = 'juslintek-backup';
 
     /** Register the Tools submenu page. */
     public static function register_menu(): void {
         add_management_page(
-            __('Gratis Backup', 'gratis-backup'),
-            __('Gratis Backup', 'gratis-backup'),
+            __('Juslintek Backup', 'juslintek-backup'),
+            __('Juslintek Backup', 'juslintek-backup'),
             'manage_options',
             self::PAGE,
             [__CLASS__, 'render_page']
@@ -29,9 +29,9 @@ final class Settings {
 
     /** Register each option with its sanitisation callback. */
     public static function register_settings(): void {
-        register_setting(self::GROUP, 'gratis_backup_schedule', ['type' => 'string', 'sanitize_callback' => [__CLASS__, 'sanitize_schedule'], 'default' => 'daily']);
-        register_setting(self::GROUP, 'gratis_backup_type', ['type' => 'string', 'sanitize_callback' => [__CLASS__, 'sanitize_type'], 'default' => 'database']);
-        register_setting(self::GROUP, 'gratis_backup_keep', ['type' => 'integer', 'sanitize_callback' => [__CLASS__, 'sanitize_keep'], 'default' => 7]);
+        register_setting(self::GROUP, 'juslintek_backup_schedule', ['type' => 'string', 'sanitize_callback' => [__CLASS__, 'sanitize_schedule'], 'default' => 'daily']);
+        register_setting(self::GROUP, 'juslintek_backup_type', ['type' => 'string', 'sanitize_callback' => [__CLASS__, 'sanitize_type'], 'default' => 'database']);
+        register_setting(self::GROUP, 'juslintek_backup_keep', ['type' => 'integer', 'sanitize_callback' => [__CLASS__, 'sanitize_keep'], 'default' => 7]);
     }
 
     /** Whitelist the schedule frequency. */
@@ -54,17 +54,17 @@ final class Settings {
 
     /** Register the admin-post handlers for run + download + restore actions. */
     public static function register_actions(): void {
-        add_action('admin_post_gratis_backup_run', [__CLASS__, 'handle_run']);
-        add_action('admin_post_gratis_backup_download', [__CLASS__, 'handle_download']);
-        add_action('admin_post_gratis_backup_restore', [__CLASS__, 'handle_restore']);
+        add_action('admin_post_juslintek_backup_run', [__CLASS__, 'handle_run']);
+        add_action('admin_post_juslintek_backup_download', [__CLASS__, 'handle_download']);
+        add_action('admin_post_juslintek_backup_restore', [__CLASS__, 'handle_restore']);
     }
 
     /** Run an on-demand backup (nonce + capability gated). */
     public static function handle_run(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to run backups.', 'gratis-backup'));
+            wp_die(esc_html__('You do not have permission to run backups.', 'juslintek-backup'));
         }
-        check_admin_referer('gratis_backup_run');
+        check_admin_referer('juslintek_backup_run');
 
         $type = self::sanitize_type(isset($_POST['type']) ? sanitize_key(wp_unslash($_POST['type'])) : 'database');
 
@@ -79,24 +79,24 @@ final class Settings {
             $status = 'done';
         }
 
-        wp_safe_redirect(add_query_arg(['page' => self::PAGE, 'gratis_backup_msg' => $status], admin_url('tools.php')));
+        wp_safe_redirect(add_query_arg(['page' => self::PAGE, 'juslintek_backup_msg' => $status], admin_url('tools.php')));
         exit;
     }
 
     /** Stream a backup's database export as a download (nonce + capability gated). */
     public static function handle_download(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to download backups.', 'gratis-backup'));
+            wp_die(esc_html__('You do not have permission to download backups.', 'juslintek-backup'));
         }
-        check_admin_referer('gratis_backup_download');
+        check_admin_referer('juslintek_backup_download');
 
         $id = isset($_GET['id']) ? sanitize_file_name(wp_unslash($_GET['id'])) : '';
         if ('' === $id) {
-            wp_die(esc_html__('No backup specified.', 'gratis-backup'));
+            wp_die(esc_html__('No backup specified.', 'juslintek-backup'));
         }
 
-        $base = WP_CONTENT_DIR . '/gratis-backups/backups/' . $id;
-        $root = realpath(WP_CONTENT_DIR . '/gratis-backups/backups');
+        $base = WP_CONTENT_DIR . '/juslintek-backups/backups/' . $id;
+        $root = realpath(WP_CONTENT_DIR . '/juslintek-backups/backups');
 
         // A database backup is either a MySQL dump (database.sql) or a SQLite
         // file copy (database.sqlite). Serve whichever is present.
@@ -117,7 +117,7 @@ final class Settings {
             }
         }
         if (false === $real) {
-            wp_die(esc_html__('Backup file not found.', 'gratis-backup'));
+            wp_die(esc_html__('Backup file not found.', 'juslintek-backup'));
         }
 
         nocache_headers();
@@ -137,16 +137,16 @@ final class Settings {
      */
     public static function handle_restore(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to restore backups.', 'gratis-backup'));
+            wp_die(esc_html__('You do not have permission to restore backups.', 'juslintek-backup'));
         }
-        check_admin_referer('gratis_backup_restore');
+        check_admin_referer('juslintek_backup_restore');
 
         $id        = isset($_POST['id']) ? sanitize_file_name(wp_unslash($_POST['id'])) : '';
         $dry_run   = isset($_POST['dry_run']) && '1' === sanitize_text_field(wp_unslash($_POST['dry_run']));
         $confirmed = isset($_POST['confirm']) && 'yes' === sanitize_text_field(wp_unslash($_POST['confirm']));
 
         if ('' === $id) {
-            self::store_restore_report([__('No backup specified.', 'gratis-backup')]);
+            self::store_restore_report([__('No backup specified.', 'juslintek-backup')]);
             self::redirect_restore('restore_invalid');
             return;
         }
@@ -162,7 +162,7 @@ final class Settings {
 
         // Destructive path: require the explicit confirmation checkbox.
         if (!$confirmed) {
-            self::store_restore_report([__('Tick the confirmation box to run a restore.', 'gratis-backup')]);
+            self::store_restore_report([__('Tick the confirmation box to run a restore.', 'juslintek-backup')]);
             self::redirect_restore('restore_unconfirmed');
             return;
         }
@@ -176,7 +176,7 @@ final class Settings {
         }
 
         if (empty($result['restored'])) {
-            self::store_restore_report($result['errors'] ?? [__('Backup is not restorable.', 'gratis-backup')]);
+            self::store_restore_report($result['errors'] ?? [__('Backup is not restorable.', 'juslintek-backup')]);
             self::redirect_restore('restore_invalid');
             return;
         }
@@ -187,14 +187,14 @@ final class Settings {
 
     /** Redirect back to the settings page with a status code. */
     private static function redirect_restore(string $code): void {
-        wp_safe_redirect(add_query_arg(['page' => self::PAGE, 'gratis_backup_msg' => $code], admin_url('tools.php')));
+        wp_safe_redirect(add_query_arg(['page' => self::PAGE, 'juslintek_backup_msg' => $code], admin_url('tools.php')));
         exit;
     }
 
     /** Stash a short, per-user restore report for display after the redirect. */
     private static function store_restore_report(array $lines): void {
         $clean = array_map(static fn($line) => (string) $line, array_slice(array_values($lines), 0, 50));
-        set_transient('gratis_backup_restore_report_' . get_current_user_id(), $clean, 120);
+        set_transient('juslintek_backup_restore_report_' . get_current_user_id(), $clean, 120);
     }
 
     /** @return array<int,string> */
@@ -226,7 +226,7 @@ final class Settings {
     /** @return array<int,string> */
     private static function summarize_result(array $result): array {
         $plan  = $result['plan'];
-        $lines = [__('Restore complete.', 'gratis-backup')];
+        $lines = [__('Restore complete.', 'juslintek-backup')];
         $lines[] = 'Pre-restore snapshot: ' . (string) ($result['snapshot_dir'] ?? 'n/a');
         if ('database' === ($plan['kind'] ?? '')) {
             $lines[] = sprintf('Database restored (%s).', (string) $plan['db_engine']);
@@ -249,34 +249,34 @@ final class Settings {
     /** Render the settings screen and backup list. */
     public static function render_page(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'gratis-backup'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'juslintek-backup'));
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only status flag for display only.
-        $msg = isset($_GET['gratis_backup_msg']) ? sanitize_key(wp_unslash($_GET['gratis_backup_msg'])) : '';
+        $msg = isset($_GET['juslintek_backup_msg']) ? sanitize_key(wp_unslash($_GET['juslintek_backup_msg'])) : '';
 
-        $schedule = (string) get_option('gratis_backup_schedule', 'daily');
-        $type     = (string) get_option('gratis_backup_type', 'database');
-        $keep     = (int) get_option('gratis_backup_keep', 7);
+        $schedule = (string) get_option('juslintek_backup_schedule', 'daily');
+        $type     = (string) get_option('juslintek_backup_type', 'database');
+        $keep     = (int) get_option('juslintek_backup_keep', 7);
 
         $dest      = new Destination\LocalFilesystem();
         $writable  = $dest->isAvailable();
-        $next      = wp_next_scheduled('gratis_backup_scheduled');
+        $next      = wp_next_scheduled('juslintek_backup_scheduled');
 
         echo '<div class="wrap">';
-        echo '<h1>' . esc_html__('Gratis Backup', 'gratis-backup') . '</h1>';
-        echo '<p>' . esc_html__('Stream-first backups of your database and files, with scheduled runs and retention.', 'gratis-backup') . '</p>';
+        echo '<h1>' . esc_html__('Juslintek Backup', 'juslintek-backup') . '</h1>';
+        echo '<p>' . esc_html__('Stream-first backups of your database and files, with scheduled runs and retention.', 'juslintek-backup') . '</p>';
 
         if ('done' === $msg) {
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Backup completed.', 'gratis-backup') . '</p></div>';
+            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Backup completed.', 'juslintek-backup') . '</p></div>';
         } elseif ('error' === $msg) {
-            echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Backup failed — the backup directory is not writable.', 'gratis-backup') . '</p></div>';
+            echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Backup failed — the backup directory is not writable.', 'juslintek-backup') . '</p></div>';
         }
 
         self::render_restore_notice($msg);
 
         if (!$writable) {
-            echo '<div class="notice notice-warning inline"><p>' . esc_html__('The backup directory (wp-content/gratis-backups) is not writable.', 'gratis-backup') . '</p></div>';
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__('The backup directory (wp-content/juslintek-backups) is not writable.', 'juslintek-backup') . '</p></div>';
         }
 
         // Settings form.
@@ -284,38 +284,38 @@ final class Settings {
         settings_fields(self::GROUP);
         echo '<table class="form-table" role="presentation"><tbody>';
 
-        echo '<tr><th scope="row"><label for="gb_schedule">' . esc_html__('Schedule', 'gratis-backup') . '</label></th><td>';
-        echo '<select id="gb_schedule" name="gratis_backup_schedule">';
+        echo '<tr><th scope="row"><label for="juslintek_backup_schedule">' . esc_html__('Schedule', 'juslintek-backup') . '</label></th><td>';
+        echo '<select id="juslintek_backup_schedule" name="juslintek_backup_schedule">';
         $frequencies = [
-            'hourly'     => __('Hourly', 'gratis-backup'),
-            'twicedaily' => __('Twice daily', 'gratis-backup'),
-            'daily'      => __('Daily', 'gratis-backup'),
-            'weekly'     => __('Weekly', 'gratis-backup'),
+            'hourly'     => __('Hourly', 'juslintek-backup'),
+            'twicedaily' => __('Twice daily', 'juslintek-backup'),
+            'daily'      => __('Daily', 'juslintek-backup'),
+            'weekly'     => __('Weekly', 'juslintek-backup'),
         ];
         foreach ($frequencies as $value => $label) {
             echo '<option value="' . esc_attr($value) . '"' . selected($schedule, $value, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select>';
         if ($next) {
-            echo ' <span class="description">' . esc_html(sprintf(/* translators: %s: date/time. */ __('Next run: %s', 'gratis-backup'), wp_date('Y-m-d H:i', (int) $next))) . '</span>';
+            echo ' <span class="description">' . esc_html(sprintf(/* translators: %s: date/time. */ __('Next run: %s', 'juslintek-backup'), wp_date('Y-m-d H:i', (int) $next))) . '</span>';
         }
         echo '</td></tr>';
 
-        echo '<tr><th scope="row"><label for="gb_type">' . esc_html__('What to back up', 'gratis-backup') . '</label></th><td>';
-        echo '<select id="gb_type" name="gratis_backup_type">';
+        echo '<tr><th scope="row"><label for="juslintek_backup_type">' . esc_html__('What to back up', 'juslintek-backup') . '</label></th><td>';
+        echo '<select id="juslintek_backup_type" name="juslintek_backup_type">';
         $types = [
-            'database' => __('Database only', 'gratis-backup'),
-            'uploads'  => __('Uploads only', 'gratis-backup'),
-            'full'     => __('Database + uploads', 'gratis-backup'),
+            'database' => __('Database only', 'juslintek-backup'),
+            'uploads'  => __('Uploads only', 'juslintek-backup'),
+            'full'     => __('Database + uploads', 'juslintek-backup'),
         ];
         foreach ($types as $value => $label) {
             echo '<option value="' . esc_attr($value) . '"' . selected($type, $value, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select></td></tr>';
 
-        echo '<tr><th scope="row"><label for="gb_keep">' . esc_html__('Retention (backups to keep)', 'gratis-backup') . '</label></th><td>';
-        echo '<input type="number" min="1" max="365" id="gb_keep" class="small-text" name="gratis_backup_keep" value="' . esc_attr((string) $keep) . '">';
-        echo ' <span class="description">' . esc_html__('Older backups are pruned automatically.', 'gratis-backup') . '</span>';
+        echo '<tr><th scope="row"><label for="juslintek_backup_keep">' . esc_html__('Retention (backups to keep)', 'juslintek-backup') . '</label></th><td>';
+        echo '<input type="number" min="1" max="365" id="juslintek_backup_keep" class="small-text" name="juslintek_backup_keep" value="' . esc_attr((string) $keep) . '">';
+        echo ' <span class="description">' . esc_html__('Older backups are pruned automatically.', 'juslintek-backup') . '</span>';
         echo '</td></tr>';
 
         echo '</tbody></table>';
@@ -323,12 +323,12 @@ final class Settings {
         echo '</form>';
 
         // Run-now action.
-        echo '<h2>' . esc_html__('Back up now', 'gratis-backup') . '</h2>';
+        echo '<h2>' . esc_html__('Back up now', 'juslintek-backup') . '</h2>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-        wp_nonce_field('gratis_backup_run');
-        echo '<input type="hidden" name="action" value="gratis_backup_run">';
+        wp_nonce_field('juslintek_backup_run');
+        echo '<input type="hidden" name="action" value="juslintek_backup_run">';
         echo '<input type="hidden" name="type" value="' . esc_attr($type) . '">';
-        submit_button(__('Run backup now', 'gratis-backup'), 'secondary', 'submit', false);
+        submit_button(__('Run backup now', 'juslintek-backup'), 'secondary', 'submit', false);
         echo '</form>';
 
         self::render_backup_list();
@@ -342,19 +342,19 @@ final class Settings {
         $engine  = new BackupEngine(new Destination\LocalFilesystem());
         $backups = $engine->listBackups();
 
-        echo '<h2>' . esc_html__('Existing backups', 'gratis-backup') . '</h2>';
+        echo '<h2>' . esc_html__('Existing backups', 'juslintek-backup') . '</h2>';
         if (empty($backups)) {
-            echo '<p>' . esc_html__('No backups yet.', 'gratis-backup') . '</p>';
+            echo '<p>' . esc_html__('No backups yet.', 'juslintek-backup') . '</p>';
             return;
         }
 
         echo '<table class="widefat striped"><thead><tr>';
-        echo '<th>' . esc_html__('ID', 'gratis-backup') . '</th>';
-        echo '<th>' . esc_html__('Source', 'gratis-backup') . '</th>';
-        echo '<th>' . esc_html__('Files', 'gratis-backup') . '</th>';
-        echo '<th>' . esc_html__('Size', 'gratis-backup') . '</th>';
-        echo '<th>' . esc_html__('Created', 'gratis-backup') . '</th>';
-        echo '<th>' . esc_html__('Download', 'gratis-backup') . '</th>';
+        echo '<th>' . esc_html__('ID', 'juslintek-backup') . '</th>';
+        echo '<th>' . esc_html__('Source', 'juslintek-backup') . '</th>';
+        echo '<th>' . esc_html__('Files', 'juslintek-backup') . '</th>';
+        echo '<th>' . esc_html__('Size', 'juslintek-backup') . '</th>';
+        echo '<th>' . esc_html__('Created', 'juslintek-backup') . '</th>';
+        echo '<th>' . esc_html__('Download', 'juslintek-backup') . '</th>';
         echo '</tr></thead><tbody>';
 
         foreach ($backups as $b) {
@@ -374,10 +374,10 @@ final class Settings {
             echo '<td>';
             if ($is_db && '' !== $id) {
                 $url = wp_nonce_url(
-                    add_query_arg(['action' => 'gratis_backup_download', 'id' => $id], admin_url('admin-post.php')),
-                    'gratis_backup_download'
+                    add_query_arg(['action' => 'juslintek_backup_download', 'id' => $id], admin_url('admin-post.php')),
+                    'juslintek_backup_download'
                 );
-                echo '<a class="button button-small" href="' . esc_url($url) . '">' . esc_html__('Download SQL', 'gratis-backup') . '</a>';
+                echo '<a class="button button-small" href="' . esc_url($url) . '">' . esc_html__('Download SQL', 'juslintek-backup') . '</a>';
             } else {
                 echo '<span class="description">&mdash;</span>';
             }
@@ -391,18 +391,18 @@ final class Settings {
     /** Show the result of the most recent restore/verify action (if any). */
     private static function render_restore_notice(string $msg): void {
         $headlines = [
-            'restored'            => [__('Restore complete.', 'gratis-backup'), 'notice-success'],
-            'verified'            => [__('Dry run complete — no changes were made.', 'gratis-backup'), 'notice-info'],
-            'restore_invalid'     => [__('Backup could not be restored.', 'gratis-backup'), 'notice-error'],
-            'restore_failed'      => [__('Restore failed. Your data was protected by the pre-restore snapshot.', 'gratis-backup'), 'notice-error'],
-            'restore_unconfirmed' => [__('Restore not run — confirmation required.', 'gratis-backup'), 'notice-warning'],
+            'restored'            => [__('Restore complete.', 'juslintek-backup'), 'notice-success'],
+            'verified'            => [__('Dry run complete — no changes were made.', 'juslintek-backup'), 'notice-info'],
+            'restore_invalid'     => [__('Backup could not be restored.', 'juslintek-backup'), 'notice-error'],
+            'restore_failed'      => [__('Restore failed. Your data was protected by the pre-restore snapshot.', 'juslintek-backup'), 'notice-error'],
+            'restore_unconfirmed' => [__('Restore not run — confirmation required.', 'juslintek-backup'), 'notice-warning'],
         ];
         if (!isset($headlines[$msg])) {
             return;
         }
         [$headline, $class] = $headlines[$msg];
 
-        $key    = 'gratis_backup_restore_report_' . get_current_user_id();
+        $key    = 'juslintek_backup_restore_report_' . get_current_user_id();
         $report = get_transient($key);
         if (is_array($report)) {
             delete_transient($key);
@@ -424,21 +424,21 @@ final class Settings {
         $engine  = new BackupEngine(new Destination\LocalFilesystem());
         $backups = $engine->listBackups();
 
-        echo '<h2>' . esc_html__('Restore a backup', 'gratis-backup') . '</h2>';
+        echo '<h2>' . esc_html__('Restore a backup', 'juslintek-backup') . '</h2>';
         if (empty($backups)) {
-            echo '<p>' . esc_html__('No backups available to restore.', 'gratis-backup') . '</p>';
+            echo '<p>' . esc_html__('No backups available to restore.', 'juslintek-backup') . '</p>';
             return;
         }
 
-        echo '<div class="notice notice-warning inline"><p>' . esc_html__('Restoring overwrites current files or the database. A pre-restore snapshot is taken automatically and is never deleted. Use “Verify (dry run)” first.', 'gratis-backup') . '</p></div>';
+        echo '<div class="notice notice-warning inline"><p>' . esc_html__('Restoring overwrites current files or the database. A pre-restore snapshot is taken automatically and is never deleted. Use “Verify (dry run)” first.', 'juslintek-backup') . '</p></div>';
 
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-        wp_nonce_field('gratis_backup_restore');
-        echo '<input type="hidden" name="action" value="gratis_backup_restore">';
+        wp_nonce_field('juslintek_backup_restore');
+        echo '<input type="hidden" name="action" value="juslintek_backup_restore">';
         echo '<table class="form-table" role="presentation"><tbody>';
 
-        echo '<tr><th scope="row"><label for="gb_restore_id">' . esc_html__('Backup', 'gratis-backup') . '</label></th><td>';
-        echo '<select id="gb_restore_id" name="id">';
+        echo '<tr><th scope="row"><label for="juslintek_backup_restore_id">' . esc_html__('Backup', 'juslintek-backup') . '</label></th><td>';
+        echo '<select id="juslintek_backup_restore_id" name="id">';
         foreach ($backups as $b) {
             $bid = (string) ($b['id'] ?? '');
             if ('' === $bid) {
@@ -449,13 +449,13 @@ final class Settings {
         }
         echo '</select></td></tr>';
 
-        echo '<tr><th scope="row">' . esc_html__('Confirmation', 'gratis-backup') . '</th><td><label><input type="checkbox" name="confirm" value="yes"> ' . esc_html__('I understand this overwrites current data.', 'gratis-backup') . '</label></td></tr>';
+        echo '<tr><th scope="row">' . esc_html__('Confirmation', 'juslintek-backup') . '</th><td><label><input type="checkbox" name="confirm" value="yes"> ' . esc_html__('I understand this overwrites current data.', 'juslintek-backup') . '</label></td></tr>';
 
         echo '</tbody></table>';
 
         echo '<p>';
-        echo '<button type="submit" name="dry_run" value="1" class="button button-secondary">' . esc_html__('Verify (dry run)', 'gratis-backup') . '</button> ';
-        echo '<button type="submit" name="dry_run" value="0" class="button button-primary">' . esc_html__('Restore now', 'gratis-backup') . '</button>';
+        echo '<button type="submit" name="dry_run" value="1" class="button button-secondary">' . esc_html__('Verify (dry run)', 'juslintek-backup') . '</button> ';
+        echo '<button type="submit" name="dry_run" value="0" class="button button-primary">' . esc_html__('Restore now', 'juslintek-backup') . '</button>';
         echo '</p>';
         echo '</form>';
     }
@@ -463,8 +463,8 @@ final class Settings {
     /** Build the source list for an on-demand backup of the given type. */
     private static function sources_for_type(string $type): array {
         return match ($type) {
-            'uploads' => [new Source\DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['gratis-backups/*'])],
-            'full'    => [new Source\DatabaseSource(), new Source\DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['gratis-backups/*'])],
+            'uploads' => [new Source\DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['juslintek-backups/*'])],
+            'full'    => [new Source\DatabaseSource(), new Source\DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['juslintek-backups/*'])],
             default   => [new Source\DatabaseSource()],
         };
     }

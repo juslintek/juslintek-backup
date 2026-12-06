@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
-namespace Gratis\Backup\Source;
+namespace Juslintek\Backup\Source;
 
 defined('ABSPATH') || exit;
-use Gratis\Backup\Contracts\BackupSourceInterface;
-use Gratis\Backup\DatabaseBackend;
+use Juslintek\Backup\Contracts\BackupSourceInterface;
+use Juslintek\Backup\DatabaseBackend;
 
 // 'sqlite'/'database.sqlite' literals and SQLite helper names trip the
 // PHPCompatibility removed-extension sniff (PHP 5.4 sqlite2) — a false positive
@@ -26,7 +26,7 @@ final class DatabaseSource implements BackupSourceInterface {
             if (!is_file($source)) {
                 return;
             }
-            $this->tempFile = (string) tempnam(sys_get_temp_dir(), 'gratis-db-');
+            $this->tempFile = (string) tempnam(sys_get_temp_dir(), 'juslintek-db-');
             // VACUUM INTO requires a non-existent target.
             // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink
             @unlink($this->tempFile);
@@ -42,7 +42,7 @@ final class DatabaseSource implements BackupSourceInterface {
         if (!function_exists('exec')) {
             return;
         }
-        $this->tempFile = (string) tempnam(sys_get_temp_dir(), 'gratis-db-');
+        $this->tempFile = (string) tempnam(sys_get_temp_dir(), 'juslintek-db-');
         $parsed         = DatabaseBackend::parseDbHost(defined('DB_HOST') ? (string) constant('DB_HOST') : 'localhost');
         $args           = ['--host=' . escapeshellarg($parsed['host'])];
         if (null !== $parsed['port']) {

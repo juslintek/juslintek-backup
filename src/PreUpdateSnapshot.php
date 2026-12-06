@@ -1,5 +1,5 @@
 <?php declare(strict_types=1);
-namespace Gratis\Backup;
+namespace Juslintek\Backup;
 
 defined('ABSPATH') || exit;
 /**
@@ -14,8 +14,8 @@ final class PreUpdateSnapshot {
         // After updates complete — log the event
         add_action('upgrader_process_complete', [__CLASS__, 'afterUpdate'], 10, 2);
 
-        // Hook into cache-manager's pre-purge if available
-        add_action('gratis_cache_purge_all', [__CLASS__, 'beforePurge']);
+        // Hook into Juslintek Cache pre-purge if available
+        add_action('juslintek_cache_purge_all', [__CLASS__, 'beforePurge']);
     }
 
     public static function beforeUpdate($response, array $hookExtra): mixed {
@@ -34,7 +34,7 @@ final class PreUpdateSnapshot {
             $engine->run($source);
 
             if (function_exists('do_action')) {
-                do_action('gratis_cache_event', 'backup.pre_update_snapshot', [
+                do_action('juslintek_cache_event', 'backup.pre_update_snapshot', [
                     'type' => $type,
                     'trigger' => 'upgrader_pre_install',
                 ]);
@@ -42,7 +42,7 @@ final class PreUpdateSnapshot {
         } catch (\Throwable $e) {
             // Never block updates due to backup failure; record the reason for observers.
             if (function_exists('do_action')) {
-                do_action('gratis_backup_snapshot_failed', $e->getMessage());
+                do_action('juslintek_backup_snapshot_failed', $e->getMessage());
             }
         }
 
@@ -54,7 +54,7 @@ final class PreUpdateSnapshot {
         $plugins = $hookExtra['plugins'] ?? $hookExtra['themes'] ?? [];
 
         if (function_exists('do_action')) {
-            do_action('gratis_cache_event', 'backup.update_completed', [
+            do_action('juslintek_cache_event', 'backup.update_completed', [
                 'type' => $type,
                 'items' => is_array($plugins) ? count($plugins) : 1,
             ]);

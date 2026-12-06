@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Backup;
+namespace Juslintek\Backup;
 
 defined('ABSPATH') || exit;
 

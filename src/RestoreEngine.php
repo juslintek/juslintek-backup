@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Backup;
+namespace Juslintek\Backup;
 
 defined('ABSPATH') || exit;
 
@@ -16,8 +16,8 @@ defined('ABSPATH') || exit;
  * Restores a backup produced by {@see BackupEngine}.
  *
  * A backup is a per-source set of loose files under
- * `wp-content/gratis-backups/backups/{id}/` described by a manifest in
- * `wp-content/gratis-backup-manifests/{id}.json` (per-file xxh3 hashes plus an
+ * `wp-content/juslintek-backups/backups/{id}/` described by a manifest in
+ * `wp-content/juslintek-backup-manifests/{id}.json` (per-file xxh3 hashes plus an
  * overall hash of the file list). A "database" backup contains a single
  * `database.sql` (MySQL) or `database.sqlite` (SQLite) file; "uploads",
  * "themes" and "plugins" backups contain a file tree restored under the
@@ -46,10 +46,10 @@ final class RestoreEngine {
         ?string $manifestDir = null,
         ?string $snapshotRoot = null
     ) {
-        $base               = rtrim($backupsBase ?? WP_CONTENT_DIR . '/gratis-backups', '/');
+        $base               = rtrim($backupsBase ?? WP_CONTENT_DIR . '/juslintek-backups', '/');
         $this->backupsRoot  = $base . '/backups';
         $this->snapshotRoot = $snapshotRoot ?? $base . '/pre-restore-snapshots';
-        $this->manifestDir  = rtrim($manifestDir ?? WP_CONTENT_DIR . '/gratis-backup-manifests', '/');
+        $this->manifestDir  = rtrim($manifestDir ?? WP_CONTENT_DIR . '/juslintek-backup-manifests', '/');
     }
 
     // ---------------------------------------------------------------------
@@ -570,7 +570,7 @@ final class RestoreEngine {
             unset($e);
             $suffix = (string) wp_rand(100000, 999999) . (string) getmypid();
         }
-        $tmp = rtrim($destDir, '/') . '/.gratis-restore-' . $suffix . '.tmp';
+        $tmp = rtrim($destDir, '/') . '/.juslintek-restore-' . $suffix . '.tmp';
 
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
         $in = fopen($src, 'rb');

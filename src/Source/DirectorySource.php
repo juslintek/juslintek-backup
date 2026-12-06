@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
-namespace Gratis\Backup\Source;
+namespace Juslintek\Backup\Source;
 
 defined('ABSPATH') || exit;
-use Gratis\Backup\Contracts\BackupSourceInterface;
+use Juslintek\Backup\Contracts\BackupSourceInterface;
 
 final class DirectorySource implements BackupSourceInterface {
 

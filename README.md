@@ -1,19 +1,20 @@
-# Gratis Backup
+# Juslintek Backup
 
-Stream-first WordPress backup engine. Part of the [Gratis Suite](https://gratis.superglobalsdevelopment.com).
+Stream-first WordPress backup engine. More plugins: [superglobalsdevelopment.com/wordpress-plugins](https://superglobalsdevelopment.com/wordpress-plugins/).
 
 ## Features
-- Chunked streaming (never loads full backup into memory)
-- Hash-while-streaming integrity verification
-- Multiple destinations: local, SFTP, S3, Google Drive, Dropbox
-- Backup types: full, database-only, uploads, themes/plugins, changed-files
-- Rotation policies
-- Encryption adapter interface
-- Pre-update and pre-builder-publish snapshots
-- Integration with cache-manager file-change tracking
+- Chunked streaming (never loads a full backup into memory)
+- Hash-while-streaming integrity verification (per-file manifests)
+- Local filesystem destination (`wp-content/juslintek-backups/`)
+- Backup types: database, uploads, full
+- Scheduled backups via WP-Cron with retention
+- On-demand backup, download and restore from the admin screen
+- WP-CLI: `wp juslintek-backup ...`
+- Pre-update snapshots
+- MySQL/MariaDB via `mysqldump` (needs `exec()`), SQLite via PDO `VACUUM INTO`
 
 ## Documentation
-See the [Gratis Backup documentation](https://gratis.superglobalsdevelopment.com/docs/gratis-backup/).
+See the [Juslintek Backup documentation](https://superglobalsdevelopment.com/wordpress-plugins/docs/juslintek-backup/).
 
 ## License
 GPL-2.0-or-later

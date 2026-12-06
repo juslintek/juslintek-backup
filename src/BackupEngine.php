@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
-namespace Gratis\Backup;
+namespace Juslintek\Backup;
 
 defined('ABSPATH') || exit;
-use Gratis\Backup\Contracts\BackupDestinationInterface;
-use Gratis\Backup\Contracts\BackupSourceInterface;
+use Juslintek\Backup\Contracts\BackupDestinationInterface;
+use Juslintek\Backup\Contracts\BackupSourceInterface;
 
 final class BackupEngine {
 
@@ -12,7 +12,7 @@ final class BackupEngine {
 
     public function __construct(BackupDestinationInterface $destination, ?string $manifestDir = null) {
         $this->destination = $destination;
-        $this->manifestDir = $manifestDir ?? WP_CONTENT_DIR . '/gratis-backup-manifests';
+        $this->manifestDir = $manifestDir ?? WP_CONTENT_DIR . '/juslintek-backup-manifests';
     }
 
     /**

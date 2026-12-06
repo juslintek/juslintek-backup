@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Standalone self-check for Gratis Backup restore logic.
+ * Standalone self-check for Juslintek Backup restore logic.
  *
  * Exercises the WordPress-independent correctness paths — path-traversal guard,
  * manifest hash validation, overall-hash recompute (must match BackupEngine),
@@ -18,11 +18,15 @@
 
 declare(strict_types=1);
 
-namespace Gratis\Backup\Tests;
+namespace Juslintek\Backup\Tests;
 
-use Gratis\Backup\DatabaseBackend;
-use Gratis\Backup\PathGuard;
-use Gratis\Backup\RestoreEngine;
+use Juslintek\Backup\DatabaseBackend;
+use Juslintek\Backup\PathGuard;
+use Juslintek\Backup\RestoreEngine;
+
+if (!defined('ABSPATH') && PHP_SAPI !== 'cli') {
+    exit;
+}
 
 // phpcs:disable WordPress.Security.EscapeOutput
 // phpcs:disable WordPress.WP.AlternativeFunctions
@@ -33,7 +37,7 @@ use Gratis\Backup\RestoreEngine;
 
 // The src classes guard on ABSPATH; define the minimum surface they need.
 defined('ABSPATH') || define('ABSPATH', __DIR__ . '/');
-defined('WP_CONTENT_DIR') || define('WP_CONTENT_DIR', sys_get_temp_dir() . '/gb-selfcheck-wpc');
+defined('WP_CONTENT_DIR') || define('WP_CONTENT_DIR', sys_get_temp_dir() . '/juslintek-backup-selfcheck-wpc');
 
 require __DIR__ . '/../src/PathGuard.php';
 require __DIR__ . '/../src/DatabaseBackend.php';
@@ -56,7 +60,7 @@ $check('PathGuard normalizes', '/root/a/b/c' === PathGuard::join('/root/', 'a/./
 $check('PathGuard accepts simple', '2026/06/img.jpg' === PathGuard::safeRelative('2026/06/img.jpg'));
 
 // --- Manifest hashing & validation -------------------------------------
-$tmp = sys_get_temp_dir() . '/gb-selfcheck-' . uniqid('', true);
+$tmp = sys_get_temp_dir() . '/juslintek-backup-selfcheck-' . uniqid('', true);
 @mkdir($tmp, 0755, true);
 
 $fixtures = ['database.sql' => "SELECT 1;\n", 'sub/a.txt' => str_repeat('x', 2048)];

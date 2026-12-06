@@ -1,15 +1,15 @@
 <?php declare(strict_types=1);
-namespace Gratis\Backup\Destination;
+namespace Juslintek\Backup\Destination;
 
 defined('ABSPATH') || exit;
-use Gratis\Backup\Contracts\BackupDestinationInterface;
+use Juslintek\Backup\Contracts\BackupDestinationInterface;
 
 final class LocalFilesystem implements BackupDestinationInterface {
 
     private string $basePath;
 
     public function __construct(?string $basePath = null) {
-        $this->basePath = rtrim($basePath ?? WP_CONTENT_DIR . '/gratis-backups', '/');
+        $this->basePath = rtrim($basePath ?? WP_CONTENT_DIR . '/juslintek-backups', '/');
     }
 
     public function name(): string {

@@ -1,13 +1,15 @@
 <?php declare(strict_types=1);
-namespace Gratis\Backup\CLI;
+namespace Juslintek\Backup\CLI;
 
-use Gratis\Backup\BackupEngine;
-use Gratis\Backup\Destination\LocalFilesystem;
-use Gratis\Backup\RestoreEngine;
-use Gratis\Backup\Source\DatabaseSource;
-use Gratis\Backup\Source\DirectorySource;
+defined('ABSPATH') || exit;
 
-/** WP-CLI commands: wp gratis-backup <subcommand> */
+use Juslintek\Backup\BackupEngine;
+use Juslintek\Backup\Destination\LocalFilesystem;
+use Juslintek\Backup\RestoreEngine;
+use Juslintek\Backup\Source\DatabaseSource;
+use Juslintek\Backup\Source\DirectorySource;
+
+/** WP-CLI commands: wp juslintek-backup <subcommand> */
 final class BackupCommand {
 
     /**
@@ -21,8 +23,8 @@ final class BackupCommand {
      * ---
      *
      * ## EXAMPLES
-     *     wp gratis-backup run
-     *     wp gratis-backup run --type=database
+     *     wp juslintek-backup run
+     *     wp juslintek-backup run --type=database
      *
      * @when after_wp_load
      */
@@ -53,7 +55,7 @@ final class BackupCommand {
      * List existing backups.
      *
      * ## EXAMPLES
-     *     wp gratis-backup list
+     *     wp juslintek-backup list
      *
      * @when after_wp_load
      */
@@ -82,17 +84,17 @@ final class BackupCommand {
      * Show backup status and destination info.
      *
      * ## EXAMPLES
-     *     wp gratis-backup status
+     *     wp juslintek-backup status
      *
      * @when after_wp_load
      */
     public function status($args, $assoc_args): void {
         unset($args, $assoc_args);
         $dest = new LocalFilesystem();
-        \WP_CLI::log('=== Gratis Backup Status ===');
+        \WP_CLI::log('=== Juslintek Backup Status ===');
         \WP_CLI::log('Destination: local filesystem');
         \WP_CLI::log('Writable: ' . ($dest->isAvailable() ? 'yes' : 'NO'));
-        \WP_CLI::log('Path: ' . WP_CONTENT_DIR . '/gratis-backups');
+        \WP_CLI::log('Path: ' . WP_CONTENT_DIR . '/juslintek-backups');
 
         $engine = new BackupEngine($dest);
         $backups = $engine->listBackups();
@@ -123,8 +125,8 @@ final class BackupCommand {
      * : Skip the destructive-restore confirmation prompt.
      *
      * ## EXAMPLES
-     *     wp gratis-backup restore 20260617-094447-database --dry-run
-     *     wp gratis-backup restore 20260617-094447-uploads
+     *     wp juslintek-backup restore 20260617-094447-database --dry-run
+     *     wp juslintek-backup restore 20260617-094447-uploads
      *
      * @when after_wp_load
      */
@@ -219,14 +221,14 @@ final class BackupCommand {
     private function sourcesForType(string $type): array {
         return match ($type) {
             'database' => [new DatabaseSource()],
-            'uploads'  => [new DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['gratis-backups/*', 'cache/*'])],
+            'uploads'  => [new DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['juslintek-backups/*', 'cache/*'])],
             'themes'   => [new DirectorySource(get_theme_root(), 'themes')],
-            'plugins'  => [new DirectorySource(WP_PLUGIN_DIR, 'plugins', ['gratis-backup/*'])],
+            'plugins'  => [new DirectorySource(WP_PLUGIN_DIR, 'plugins', ['juslintek-backup/*'])],
             default    => [
                 new DatabaseSource(),
-                new DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['gratis-backups/*', 'cache/*']),
+                new DirectorySource(WP_CONTENT_DIR . '/uploads', 'uploads', ['juslintek-backups/*', 'cache/*']),
                 new DirectorySource(get_theme_root(), 'themes'),
-                new DirectorySource(WP_PLUGIN_DIR, 'plugins', ['gratis-backup/*']),
+                new DirectorySource(WP_PLUGIN_DIR, 'plugins', ['juslintek-backup/*']),
             ],
         };
     }
